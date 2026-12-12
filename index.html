@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1b2d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="원브레스 타이머" />
+  <title>프다갤 원브레스 타이머</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 설정 화면 -->
+  <section id="setup" class="screen active">
+    <h1>프다갤 원브레스 타이머</h1>
+    <p class="sub">숨쉬기와 숨참기를 번갈아 반복해요</p>
+
+    <div class="setting">
+      <label>숨쉬는 시간</label>
+      <div class="time-input">
+        <input type="number" id="breathe-min" min="0" max="59" value="0" inputmode="numeric" /><span>분</span>
+        <input type="number" id="breathe-sec" min="0" max="59" value="15" inputmode="numeric" /><span>초</span>
+      </div>
+    </div>
+
+    <div class="setting">
+      <label>숨참는 시간</label>
+      <div class="time-input">
+        <input type="number" id="hold-min" min="0" max="59" value="1" inputmode="numeric" /><span>분</span>
+        <input type="number" id="hold-sec" min="0" max="59" value="0" inputmode="numeric" /><span>초</span>
+      </div>
+    </div>
+
+    <p id="setup-error" class="error" hidden>시간은 1초 이상으로 설정해 주세요.</p>
+    <button id="start-btn" class="btn primary">시작</button>
+    <p class="credit">범고래가 만들었음</p>
+  </section>
+
+  <!-- 타이머 화면 -->
+  <section id="timer" class="screen">
+    <div class="round" id="round-label">1회차</div>
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 200 200">
+        <circle class="ring-bg" cx="100" cy="100" r="90" />
+        <circle class="ring-fg" id="ring-fg" cx="100" cy="100" r="90" />
+      </svg>
+      <div class="ring-text">
+        <div class="phase" id="phase-label">숨쉬기</div>
+        <div class="count" id="count-label">0:15</div>
+      </div>
+    </div>
+    <div class="next" id="next-label">다음: 숨참기 1:00</div>
+    <div class="tap-hint">화면 아무 곳이나 누르면 종료돼요</div>
+    <button id="stop-btn" class="btn danger">종료</button>
+    <div class="awake-badge" id="awake-badge" hidden>☀︎ 화면 켜짐 유지 중</div>
+  </section>
+
+  <!-- 화면 꺼짐 방지용 무음 영상 (Wake Lock 미지원 기기 대체용) -->
+  <video id="keepawake-video" src="keepawake.mp4" muted playsinline loop
+         style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;"></video>
+
+  <!-- 결과 화면 -->
+  <section id="result" class="screen">
+    <h1>수고했어요</h1>
+    <!-- 핵심 결과 -->
+    <div class="result-main">
+      <div class="result-item">
+        <p class="label">숨쉬기 + 숨참기를 끝까지 마친 횟수</p>
+        <div class="result-big"><span id="result-rounds">0</span><small>회</small></div>
+      </div>
+      <div class="result-item">
+        <p class="label">마지막 숨참기 시간</p>
+        <div class="result-big hold" id="result-last-hold">-</div>
+      </div>
+    </div>
+
+    <!-- 세부 정보 -->
+    <ul class="stats">
+      <li><span>총 숨참은 시간</span><b id="result-hold">0:00</b></li>
+      <li><span>총 운동 시간</span><b id="result-total">0:00</b></li>
+      <li><span>설정</span><b id="result-setting">-</b></li>
+    </ul>
+    <button id="again-btn" class="btn primary">처음으로</button>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

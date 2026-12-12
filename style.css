@@ -1,0 +1,126 @@
+:root {
+  --bg: #0f1b2d;
+  --card: #172a44;
+  --text: #eef3fa;
+  --muted: #8fa3bf;
+  --breathe: #4fd1c5;
+  --hold: #f6ad55;
+  --danger: #f56565;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.screen {
+  display: none;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: max(32px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom));
+  max-width: 480px;
+  margin: 0 auto;
+}
+.screen.active { display: flex; }
+
+h1 { font-size: 28px; font-weight: 700; }
+.sub { color: var(--muted); font-size: 15px; text-align: center; }
+
+.setting {
+  width: 100%;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.setting label { font-size: 17px; font-weight: 600; }
+.time-input { display: flex; align-items: center; gap: 6px; }
+.time-input span { color: var(--muted); font-size: 15px; margin-right: 4px; }
+.time-input input {
+  width: 56px;
+  padding: 10px 6px;
+  font-size: 20px;
+  text-align: center;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid #2c4366;
+  border-radius: 10px;
+  -moz-appearance: textfield;
+}
+.time-input input::-webkit-outer-spin-button,
+.time-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.error { color: var(--danger); font-size: 14px; }
+.credit { color: var(--muted); font-size: 12px; opacity: 0.7; margin-top: -8px; }
+
+.btn {
+  width: 100%;
+  padding: 18px;
+  font-size: 19px;
+  font-weight: 700;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.btn:active { transform: scale(0.98); }
+.btn.primary { background: var(--breathe); color: #08202a; }
+.btn.danger { background: transparent; color: var(--danger); border: 2px solid var(--danger); }
+
+/* 타이머 */
+.round { font-size: 18px; color: var(--muted); font-weight: 600; }
+.ring-wrap { position: relative; width: min(78vw, 320px); aspect-ratio: 1; }
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--card); stroke-width: 10; }
+.ring-fg {
+  fill: none;
+  stroke: var(--breathe);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 565.49;
+  stroke-dashoffset: 0;
+}
+.ring-text {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.phase { font-size: 24px; font-weight: 700; color: var(--breathe); }
+.count { font-size: 64px; font-weight: 300; font-variant-numeric: tabular-nums; }
+.next { color: var(--muted); font-size: 15px; }
+.awake-badge { color: var(--muted); font-size: 13px; opacity: 0.8; }
+.awake-badge[hidden] { display: none; }
+
+.tap-hint { display: none; color: var(--hold); font-size: 14px; opacity: 0.85; }
+#timer.hold { cursor: pointer; }
+#timer.hold .tap-hint { display: block; }
+#timer.hold .ring-fg { stroke: var(--hold); }
+#timer.hold .phase { color: var(--hold); }
+
+/* 결과 */
+.result-main {
+  width: 100%;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 8px 20px;
+}
+.result-item { padding: 20px 0; text-align: center; }
+.result-item + .result-item { border-top: 1px solid #2c4366; }
+.result-item .label { color: var(--muted); font-size: 15px; margin-bottom: 10px; }
+.result-big { font-size: 64px; font-weight: 700; color: var(--breathe); line-height: 1; }
+.result-big.hold { color: var(--hold); font-size: 48px; }
+.result-big small { font-size: 26px; margin-left: 4px; color: var(--text); }
+.stats { list-style: none; width: 100%; background: var(--card); border-radius: 16px; padding: 4px 20px; }
+.stats li { display: flex; justify-content: space-between; padding: 14px 0; font-size: 16px; }
+.stats li + li { border-top: 1px solid #2c4366; }
+.stats span { color: var(--muted); }
