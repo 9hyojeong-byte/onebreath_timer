@@ -71,6 +71,42 @@
     else { beep(520, 0.4, 1); navigator.vibrate?.(300); }
   }
 
+  // ---------- 한국어 음성 카운트다운 ----------
+  const COUNT_WORDS = { 5: '오', 4: '사', 3: '삼', 2: '이', 1: '일' };
+  const synth = window.speechSynthesis;
+  let koVoice = null;
+
+  function pickKoreanVoice() {
+    if (!synth) return;
+    const voices = synth.getVoices();
+    koVoice = voices.find((v) => v.lang === 'ko-KR' && v.localService)
+      || voices.find((v) => v.lang?.toLowerCase().startsWith('ko'))
+      || null;
+  }
+  if (synth) {
+    pickKoreanVoice();
+    synth.addEventListener?.('voiceschanged', pickKoreanVoice);
+  }
+
+  function speak(text) {
+    if (!synth) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    if (koVoice) u.voice = koVoice;
+    u.rate = 1.1;
+    u.volume = text.trim() ? 1 : 0;
+    synth.cancel(); // 밀린 음성이 늦게 나오지 않도록
+    synth.speak(u);
+  }
+
+  // 남은 초가 5→1로 바뀔 때마다 한 번씩 말하기
+  function speakCountdown(remainingSec) {
+    const n = Math.ceil(remainingSec);
+    if (n === state.lastSpoken || !COUNT_WORDS[n]) return;
+    state.lastSpoken = n;
+    speak(COUNT_WORDS[n]);
+  }
+
   // ---------- 화면 꺼짐 방지 ----------
   // 1순위: Wake Lock API (Android Chrome, iOS Safari 16.4+)
   // 2순위: 무음 영상 반복 재생 (Wake Lock이 없거나 실패하는 기기용)
@@ -117,6 +153,7 @@
     state.phase = phase;
     state.phaseStart = startAt;
     state.phaseDuration = phase === 'breathe' ? state.breathe : state.hold;
+    state.lastSpoken = null;
     screens.timer.classList.toggle('hold', phase === 'hold');
     $('phase-label').textContent = phase === 'breathe' ? '숨쉬기' : '숨참기';
     $('round-label').textContent = `${state.completed + 1}회차`;
@@ -144,6 +181,7 @@
     const remaining = state.phaseDuration - elapsed;
     $('count-label').textContent = fmt(remaining);
     $('ring-fg').style.strokeDashoffset = RING_LEN * (1 - remaining / state.phaseDuration);
+    speakCountdown(remaining);
   }
 
   function start() {
@@ -151,6 +189,9 @@
     if (s.breathe < 1 || s.hold < 1) { $('setup-error').hidden = false; return; }
     $('setup-error').hidden = true;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+
+    // iPhone은 버튼을 누른 순간에 한 번 말해야 이후 음성이 허용됨
+    speak(' ');
 
     state = { ...s, completed: 0, totalHold: 0, sessionStart: Date.now() };
     show('timer');
@@ -164,6 +205,7 @@
     if (!state) return;
     tick();
     clearInterval(tickId);
+    synth?.cancel();
     releaseWakeLock();
 
     // 진행 중이던 숨참기 시간도 총 숨참은 시간에 포함

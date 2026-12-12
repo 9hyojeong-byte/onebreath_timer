@@ -1,4 +1,4 @@
-const CACHE = 'onebreath-v6';
+const CACHE = 'onebreath-v8';
 const ASSETS = [
   './',
   './index.html',
